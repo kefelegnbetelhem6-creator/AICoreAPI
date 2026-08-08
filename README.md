@@ -2,7 +2,7 @@
 
 A professional, high-performance REST API built with **FastAPI** and **Llama 3.3 (Groq)**. This system provides linguistic intelligence services with robust security, database logging, and system monitoring.
 ## 📸 API Interface Preview
-![Swagger UI](screenshots/demo.png)
+![Swagger UI](demo.png)
 ## ✨ Key Features
 - **Linguistic Intelligence:** Direct sentiment analysis and topic extraction.
 - **Bi-directional Translation:** Seamless translation between English, Amharic, and other languages.
