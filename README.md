@@ -1,27 +1,28 @@
-# 🚀 Nexus AI Hub Pro - Advanced AI Backend
+# 🎙️ LinguistAI Hub - Intelligent Language Suite
 
-A professional, high-performance REST API built with **FastAPI** and **Llama 3.3 (Groq)**. This system provides linguistic intelligence services with robust security, database logging, and system monitoring.
-## 📸 API Interface Preview
-![Swagger UI](demo.png)
+A professional, enterprise-grade AI platform that combines a **FastAPI** backend with a modern **Streamlit** frontend. This system offers advanced translation, voice-to-text processing, and contextual analysis powered by **Groq AI (Llama 3.3)**.
+
+## 📸 Interface Preview
+![LinguistAI Dashboard](demo.png)
+
 ## ✨ Key Features
-- **Linguistic Intelligence:** Direct sentiment analysis and topic extraction.
-- **Bi-directional Translation:** Seamless translation between English, Amharic, and other languages.
-- **Activity Logging:** All API requests and AI responses are archived in an SQLite database.
-- **Usage Analytics:** Real-time statistics and health monitoring via `/v1/system/stats` and `/health`.
-- **Security:** Header-based API Key authentication for protected access.
+- **Professional UI/UX:** A clean, multi-page frontend built with Streamlit.
+- **Secure Access:** Enterprise-grade Login system with multi-user support (Username/Password).
+- **Voice Intelligence:** Integrated Speech-to-Text (STT) for hands-free dictation.
+- **Smart Translation:** High-accuracy translation between Amharic, English, and major global languages.
+- **Contextual Analysis:** AI-driven sentiment and topic extraction from long-form text.
+- **System Monitoring:** Real-time analytics dashboard and request logging with SQLite.
+- **Robust Security:** Header-based API key authentication for backend protection.
 
 ## 🛠️ Tech Stack
-- **Framework:** FastAPI
+- **Backend:** FastAPI (Python)
+- **Frontend:** Streamlit
 - **AI Engine:** Groq Cloud API (Llama-3.3-70b-versatile)
-- **Database:** SQLite
-- **Environment:** Python 3.13
+- **Database:** SQLite (Relational logging)
+- **Speech Engine:** Streamlit Mic Recorder (Whisper-based)
 
-## ⚙️ Quick Start
-1. `pip install -r requirements.txt`
-2. Configure `.env` with `GROQ_API_KEY` and `API_AUTH_SECRET`.
-3. Start Server: `uvicorn main:app --reload`
-
----
-### 👤 Author
-- Betelhem Kefelegn
-- 4th Year Software Engineering Student
+## ⚙️ Local Setup
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/kefelegnbetelhem6-creator/AICoreAPI.git
+   cd AICoreAPI
