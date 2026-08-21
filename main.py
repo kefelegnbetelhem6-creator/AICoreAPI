@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Header, Depends, Security
+from fastapi import FastAPI, HTTPException, Depends, Security
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel
 import requests
@@ -7,7 +7,6 @@ import sqlite3
 from datetime import datetime
 from dotenv import load_dotenv
 
-# 1. Configuration
 load_dotenv()
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 API_AUTH_SECRET = os.getenv("API_AUTH_SECRET", "dev-access-key-2026")
@@ -20,7 +19,6 @@ app = FastAPI(
     version="4.0.0"
 )
 
-# 2. Database Core
 def initialize_storage():
     connection = sqlite3.connect('nexus_storage.db')
     cursor = connection.cursor()
@@ -32,14 +30,16 @@ def initialize_storage():
     connection.close()
 
 def save_log(endpoint, input_data, output_data):
-    connection = sqlite3.connect('nexus_storage.db')
-    cursor = connection.cursor()
-    cursor.execute("INSERT INTO api_logs (timestamp, endpoint, input_data, output_data) VALUES (?,?,?,?)",
-                  (datetime.now().strftime("%Y-%m-%d %H:%M:%S"), endpoint, input_data, output_data))
-    connection.commit()
-    connection.close()
+    try:
+        connection = sqlite3.connect('nexus_storage.db')
+        cursor = connection.cursor()
+        cursor.execute("INSERT INTO api_logs (timestamp, endpoint, input_data, output_data) VALUES (?,?,?,?)",
+                      (datetime.now().strftime("%Y-%m-%d %H:%M:%S"), endpoint, str(input_data), str(output_data)))
+        connection.commit()
+        connection.close()
+    except Exception as e:
+        print(f"Database Log Error: {e}")
 
-# 3. Data Transfer Models
 class TextData(BaseModel):
     content: str
 
@@ -47,71 +47,74 @@ class TranslationData(BaseModel):
     content: str
     target_lang: str = "English"
 
-# 4. Security Middleware
 def authenticate(api_key: str = Security(api_key_header)):
-    if api_key != API_AUTH_SECRET:
-        raise HTTPException(status_code=401, detail="Invalid Access Key")
+    if not api_key or api_key != API_AUTH_SECRET:
+        raise HTTPException(status_code=401, detail="Invalid or Missing Access Key")
     return api_key
 
 @app.on_event("startup")
 def on_startup():
     initialize_storage()
 
-# --- 5. Core Endpoints ---
-
 @app.get("/health")
 def health_check():
-    """System health monitor."""
     return {
         "status": "Healthy",
         "timestamp": datetime.now().isoformat(),
         "database": "Connected",
-        "engine": "Llama-3.3-Ready"
+        "engine": "AI-System-Ready"
     }
 
 @app.post("/v1/process/analyze", dependencies=[Depends(authenticate)])
 def analyze(request: TextData):
+    if not GROQ_API_KEY:
+        raise HTTPException(status_code=500, detail="GROQ_API_KEY is not configured in .env")
+
     url = "https://api.groq.com/openai/v1/chat/completions"
     headers = {"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"}
     payload = {
-        "model": "llama-3.3-70b-versatile",
+        "model": "openai/gpt-oss-20b",
         "messages": [
             {"role": "system", "content": "Analyze sentiment and provide a 1-sentence summary. Format: [Summary] | [Sentiment]"},
             {"role": "user", "content": request.content}
         ]
     }
     try:
-        res = requests.post(url, headers=headers, json=payload)
+        res = requests.post(url, headers=headers, json=payload, timeout=15)
         res.raise_for_status()
         result = res.json()['choices'][0]['message']['content']
         save_log("/analyze", request.content, result)
         return {"analysis": result}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"AI Engine Error: {str(e)}")
+    except requests.exceptions.RequestException as e:
+        error_msg = res.json() if 'res' in locals() else str(e)
+        raise HTTPException(status_code=502, detail=f"Groq API Error: {error_msg}")
 
 @app.post("/v1/process/translate", dependencies=[Depends(authenticate)])
 def translate(request: TranslationData):
+    if not GROQ_API_KEY:
+        raise HTTPException(status_code=500, detail="GROQ_API_KEY is not configured in .env")
+
     url = "https://api.groq.com/openai/v1/chat/completions"
     headers = {"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"}
     payload = {
-        "model": "llama-3.3-70b-versatile",
+        "model": "openai/gpt-oss-20b",
         "messages": [
             {"role": "system", "content": f"Translate to {request.target_lang}. Return ONLY the translated text."},
             {"role": "user", "content": request.content}
         ]
     }
     try:
-        res = requests.post(url, headers=headers, json=payload)
+        res = requests.post(url, headers=headers, json=payload, timeout=15)
         res.raise_for_status()
         result = res.json()['choices'][0]['message']['content']
         save_log("/translate", request.content, result)
         return {"result": result}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Translation Service Error: {str(e)}")
+    except requests.exceptions.RequestException as e:
+        error_msg = res.json() if 'res' in locals() else str(e)
+        raise HTTPException(status_code=502, detail=f"Translation Service Error: {error_msg}")
 
 @app.get("/v1/system/stats", dependencies=[Depends(authenticate)])
 def get_stats():
-    """System usage analytics."""
     connection = sqlite3.connect('nexus_storage.db')
     cursor = connection.cursor()
     cursor.execute("SELECT endpoint, COUNT(*) FROM api_logs GROUP BY endpoint")
