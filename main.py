@@ -132,3 +132,4 @@ def view_logs():
     data = cursor.fetchall()
     connection.close()
     return {"history": data}
+#fff
