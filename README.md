@@ -9,7 +9,7 @@ LinguistAI Hub Pro is a React + Vite frontend backed by FastAPI. It provides tra
 - Voice dictation using the browser's Web Speech API. Availability depends on browser support and microphone permissions.
 - Multi-user registration and login with Argon2id password hashes and HttpOnly session cookies.
 - Username or email sign-in, optional remembered sessions, and protected workspace pages.
-- Responsive interface with client-side routes for Dashboard, Translation, Voice Assistant, NLP Analysis, Analytics, Settings, Login, Registration, and the password-recovery interface.
+- Public, responsive welcome page at `/`, plus protected client-side routes for Dashboard, Translation, Voice Assistant, NLP Analysis, Analytics, Settings, Login, Registration, and the password-recovery interface.
 
 ## Requirements
 
@@ -64,7 +64,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173/register` to create an account, then sign in at `/login` with its username or email and password. Passwords must be at least 12 characters. Vite proxies `/api` requests to `http://127.0.0.1:8000` by default. To use a different backend address in development, set `API_PROXY_TARGET` in the frontend process environment before running `npm run dev`.
+Open `http://localhost:5173` to view the public welcome page. Use **Get started** to create an account at `/register`, then sign in at `/login` with its username or email and password. Successful login opens the protected `/dashboard` workspace. Passwords must be at least 12 characters. Vite proxies `/api` requests to `http://127.0.0.1:8000` by default. To use a different backend address in development, set `API_PROXY_TARGET` in the frontend process environment before running `npm run dev`.
 
 The backend adds the `users` table and user/session/log ownership columns to the configured SQLite database using additive migrations. Existing database files and records are retained. The legacy `ui.py` Streamlit interface remains available separately and continues to use the optional `APP_USERNAME` and `APP_PASSWORD` settings.
 
@@ -130,14 +130,14 @@ The repository includes [`render.yaml`](./render.yaml), which defines a FastAPI 
 
 The Blueprint:
 
-- Builds the backend with `pip install -r requirements.txt` and starts Uvicorn on Render's `$PORT`.
-- Builds the frontend with `npm ci && npm run build`, then publishes `frontend/dist`.
+- Builds the backend on Render's **Free** plan (`plan: free`) with `pip install -r requirements.txt` and starts Uvicorn on Render's `$PORT`.
+- Builds the frontend as a **Free** static site with `npm ci && npm run build`, then publishes `frontend/dist`.
 - Rewrites frontend routes to `index.html` so client-side routes work on refresh.
 - Sets the frontend API origin and the corresponding exact CORS origin.
 - Prompts for the Groq key; generates distinct API and session secrets. Users create their own accounts through the registration page.
-- Mounts a persistent disk at `/var/data` for SQLite session and telemetry data.
+- Uses `DATABASE_FILE=nexus_storage.db` on Render's ephemeral free-tier filesystem (no paid persistent disk).
 
-The backend disk requires a paid Render web-service plan and keeps the SQLite-backed service to one instance. If you change either service name or use custom domains, update `VITE_API_BASE_URL` and `FRONTEND_ORIGINS` to match. The default Render Blueprint uses `SameSite=None` with secure cookies for its separate frontend and API hosts. For custom domains on the same site, `SameSite=Lax` is preferable; if a browser blocks cross-site cookies, use same-site custom domains.
+Because Render's free web service does not include a persistent disk, the SQLite database resets whenever the service spins down after inactivity, restarts, or redeploys. For permanent free storage without a credit card, connect a free external database (such as Turso/libSQL, Supabase Postgres, or Neon Postgres). If you change either service name or use custom domains, update `VITE_API_BASE_URL` and `FRONTEND_ORIGINS` to match. The default Render Blueprint uses `SameSite=None` with secure cookies for its separate frontend and API hosts. For custom domains on the same site, `SameSite=Lax` is preferable; if a browser blocks cross-site cookies, use same-site custom domains.
 
 After deployment, check the API service's `/health` endpoint and open the static site URL. A configured Groq credential is required for successful translation and analysis.
 

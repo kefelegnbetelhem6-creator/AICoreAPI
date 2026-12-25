@@ -332,7 +332,8 @@ textarea::placeholder, input::placeholder { color: #617189; }
 .login-page { display: flex; min-height: 100vh; flex-direction: column; padding: 0 6vw; background: radial-gradient(ellipse at 50% 35%, rgba(64,78,152,.15), transparent 42%), #080f1b; }
 .login-top { display: flex; height: 75px; align-items: center; justify-content: space-between; }
 .login-back { display: inline-flex; align-items: center; gap: 7px; color: #8795aa; font-size: 10px; }
-.login-back svg { transform: rotate(180deg); }
+.login-back:hover { color: #c7d1e2; }
+.auth-top-links { display: inline-flex; align-items: center; gap: 18px; }
 .login-card { width: min(100%, 390px); margin: auto; padding: 28px; border: 1px solid var(--border); border-radius: 12px; background: linear-gradient(145deg, rgba(18,30,47,.98), rgba(13,23,38,.98)); box-shadow: 0 20px 70px rgba(0,0,0,.25); }
 .login-icon { display: grid; width: 40px; height: 40px; place-items: center; margin-bottom: 19px; border: 1px solid rgba(121,142,255,.18); border-radius: 11px; background: rgba(108,127,255,.1); color: #a4b2ff; }
 .login-card .eyebrow { margin-bottom: 8px; color: #a092f1; }
@@ -364,6 +365,11 @@ textarea::placeholder, input::placeholder { color: #617189; }
 
 @media (min-width: 1600px) {
   .page-content { padding-right: 52px; padding-left: 52px; }
+}
+@media (max-width: 420px) {
+  body:has(.landing-page) { min-width: 320px; }
+  .auth-top-links { gap: 10px; }
+  .auth-top-links .login-back { font-size: 9px; }
 }
 @media (max-width: 1180px) {
   .sidebar { width: 222px; padding-right: 12px; padding-left: 12px; }

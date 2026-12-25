@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import {
   Activity,
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   AudioLines,
@@ -44,12 +45,13 @@ import {
   useNavigate,
 } from 'react-router-dom'
 import { api, getApiErrorMessage } from './api'
+import './LandingPage.css'
 
 const navigation = [
   {
     label: 'WORKSPACE',
     links: [
-      { label: 'Dashboard', to: '/', icon: LayoutDashboard },
+      { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
       { label: 'Translation', to: '/translate', icon: Languages },
       { label: 'Voice assistant', to: '/voice', icon: Headphones },
       { label: 'NLP analysis', to: '/analysis', icon: Sparkles },
@@ -65,7 +67,6 @@ const navigation = [
 ]
 
 const routeTitles = {
-  '/': 'Dashboard',
   '/dashboard': 'Dashboard',
   '/translate': 'Translation',
   '/voice': 'Voice assistant',
@@ -148,6 +149,192 @@ function Brand({ compact = false }) {
       <span className="brand-name">linguist<span>AI</span></span>
       {!compact && <span className="brand-edition">PRO</span>}
     </Link>
+  )
+}
+
+function WelcomePage() {
+  const { auth } = useAuth()
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    const items = document.querySelectorAll('.landing-reveal')
+    if (!('IntersectionObserver' in window)) {
+      items.forEach((item) => item.classList.add('is-visible'))
+      return undefined
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible')
+          observer.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.12, rootMargin: '0px 0px -32px 0px' })
+    items.forEach((item) => observer.observe(item))
+    return () => observer.disconnect()
+  }, [])
+
+  if (auth.status === 'authenticated') return <Navigate replace to="/dashboard" />
+
+  const closeMenu = () => setMenuOpen(false)
+
+  return (
+    <main className="landing-page" id="home">
+      <div className="landing-backdrop" aria-hidden="true">
+        <span className="landing-blob landing-blob-blue" />
+        <span className="landing-blob landing-blob-purple" />
+        <span className="landing-grid" />
+      </div>
+      <header className="landing-header">
+        <div className="landing-header-inner">
+          <Brand />
+          <button
+            aria-controls="landing-navigation"
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className={`landing-menu-button${menuOpen ? ' menu-open' : ''}`}
+            onClick={() => setMenuOpen((open) => !open)}
+            type="button"
+          >
+            <span /><span /><span />
+          </button>
+          <nav aria-label="Main navigation" className={`landing-nav${menuOpen ? ' landing-nav-open' : ''}`} id="landing-navigation">
+            <a href="#home" onClick={closeMenu}>Home</a>
+            <a href="#features" onClick={closeMenu}>Features</a>
+            <a href="#about" onClick={closeMenu}>About</a>
+            <a href="#contact" onClick={closeMenu}>Contact</a>
+            <div className="landing-nav-actions">
+              <Link className="landing-login-link" onClick={closeMenu} to="/login">Log in</Link>
+              <Link className="landing-button landing-button-small" onClick={closeMenu} to="/register">Get started <ArrowRight size={15} /></Link>
+            </div>
+          </nav>
+        </div>
+      </header>
+
+      <section aria-labelledby="landing-title" className="landing-hero">
+        <div className="landing-hero-inner">
+          <div className="landing-hero-copy">
+            <span className="landing-eyebrow"><span className="landing-eyebrow-dot" /> YOUR AI LANGUAGE WORKSPACE</span>
+            <h1 id="landing-title">Say it clearly.<br /><span>In every language.</span></h1>
+            <p className="landing-hero-description">Translate with care, turn speech into text, and uncover meaning — all in one thoughtful workspace.</p>
+            <div className="landing-hero-actions">
+              <Link className="landing-button" to="/register">Create your account <ArrowRight size={16} /></Link>
+              <Link className="landing-secondary-link" to="/login">I already have an account <ArrowRight size={15} /></Link>
+            </div>
+            <div className="landing-trust-line"><ShieldCheck size={15} /><span>Your workspace is protected by a secure, server-managed session.</span></div>
+          </div>
+
+          <div aria-label="Translation workspace preview" className="landing-visual">
+            <div className="landing-visual-glow" />
+            <span className="landing-float-label float-label-one"><Languages size={15} /> 11 target languages</span>
+            <span className="landing-float-label float-label-two"><Sparkles size={15} /> Thoughtful by design</span>
+            <div className="landing-translation-card">
+              <div className="landing-card-topline">
+                <span><span className="landing-card-icon"><Languages size={15} /></span> Translation workspace</span>
+                <span className="landing-live-indicator"><i /> READY</span>
+              </div>
+              <div className="landing-language-pair">
+                <span>English</span><ArrowRight size={15} /><span>Amharic</span>
+              </div>
+              <div className="landing-translation-sample">
+                <span>YOUR MESSAGE</span><p>Hello</p>
+              </div>
+              <div className="landing-translation-result">
+                <span>TRANSLATION</span><p lang="am">ሰላም</p><span className="landing-result-check"><Check size={13} /> Ready to review</span>
+              </div>
+              <div className="landing-card-bottom"><span><ShieldCheck size={13} /> Private workspace</span><span><Sparkles size={13} /> AI assisted</span></div>
+            </div>
+            <span aria-hidden="true" className="landing-orbit-dot orbit-dot-one" />
+            <span aria-hidden="true" className="landing-orbit-dot orbit-dot-two" />
+          </div>
+        </div>
+        <a aria-label="Explore platform features" className="landing-scroll-cue" href="#features"><span /> Scroll to explore</a>
+      </section>
+
+      <section aria-label="Platform highlights" className="landing-highlights">
+        <div><span className="highlight-icon"><Globe2 size={18} /></span><span><strong>11 languages</strong><small>Choose a target language</small></span></div>
+        <span className="landing-highlight-divider" />
+        <div><span className="highlight-icon highlight-purple"><AudioLines size={18} /></span><span><strong>Voice to text</strong><small>Dictate in a supported browser</small></span></div>
+        <span className="landing-highlight-divider" />
+        <div><span className="highlight-icon highlight-cyan"><BarChart3 size={18} /></span><span><strong>Workspace insights</strong><small>Review usage and recent activity</small></span></div>
+      </section>
+
+      <section aria-labelledby="features-title" className="landing-section landing-features" id="features">
+        <div className="landing-section-heading landing-reveal">
+          <span className="landing-section-kicker">ONE SPACE, MANY WAYS TO COMMUNICATE</span>
+          <h2 id="features-title">Language tools that work <span>better together.</span></h2>
+          <p>Move from a first draft to a clearer understanding without losing your place.</p>
+        </div>
+        <div className="landing-feature-grid">
+          <article className="landing-feature-card landing-reveal">
+            <span className="landing-feature-icon feature-blue"><Languages size={21} /></span>
+            <span className="landing-feature-index">01 / TRANSLATE</span>
+            <h3>Translate with context</h3>
+            <p>Translate text into 11 target languages, with prompts designed to preserve tone, meaning, and formatting.</p>
+            <Link to="/register">Explore translation <ArrowRight size={14} /></Link>
+          </article>
+          <article className="landing-feature-card landing-reveal">
+            <span className="landing-feature-icon feature-purple"><Mic size={21} /></span>
+            <span className="landing-feature-index">02 / DICTATE</span>
+            <h3>Speak, then shape your words</h3>
+            <p>Use your browser’s speech recognition to create editable text, then send it to translation or analysis.</p>
+            <Link to="/register">Discover voice tools <ArrowRight size={14} /></Link>
+          </article>
+          <article className="landing-feature-card landing-reveal">
+            <span className="landing-feature-icon feature-cyan"><Sparkles size={21} /></span>
+            <span className="landing-feature-index">03 / UNDERSTAND</span>
+            <h3>See the ideas in your text</h3>
+            <p>Explore summaries, sentiment, key topics, and tone with AI-generated text analysis.</p>
+            <Link to="/register">Explore text analysis <ArrowRight size={14} /></Link>
+          </article>
+          <article className="landing-feature-card landing-reveal">
+            <span className="landing-feature-icon feature-amber"><BarChart3 size={21} /></span>
+            <span className="landing-feature-index">04 / REVIEW</span>
+            <h3>Keep your activity in view</h3>
+            <p>Check workspace request metrics, endpoint activity, and recent logs from your dashboard.</p>
+            <Link to="/register">View your workspace <ArrowRight size={14} /></Link>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="about-title" className="landing-section landing-about" id="about">
+        <div className="landing-about-copy landing-reveal">
+          <span className="landing-section-kicker">MADE FOR THE WAY YOU WORK</span>
+          <h2 id="about-title">A little more clarity.<br /><span>At every step.</span></h2>
+          <p>LinguistAI brings everyday language tasks into one focused space — so you can express an idea, refine it, and understand it with less friction.</p>
+          <Link className="landing-text-link" to="/register">Find your flow <ArrowRight size={15} /></Link>
+        </div>
+        <div className="landing-benefit-list">
+          <article className="landing-benefit landing-reveal"><span>01</span><div><h3>Start with the words you have</h3><p>Type a message or dictate it with your browser’s supported speech tools.</p></div><Languages size={19} /></article>
+          <article className="landing-benefit landing-reveal"><span>02</span><div><h3>Move naturally between tools</h3><p>Take recognized text straight into translation or NLP analysis.</p></div><ArrowRight size={19} /></article>
+          <article className="landing-benefit landing-reveal"><span>03</span><div><h3>Understand your activity</h3><p>Use workspace analytics and recent logs to see recorded API activity.</p></div><BarChart3 size={19} /></article>
+        </div>
+      </section>
+
+      <section aria-labelledby="contact-title" className="landing-cta landing-reveal" id="contact">
+        <div className="landing-cta-orb" aria-hidden="true" />
+        <span className="landing-section-kicker">YOUR NEXT CONVERSATION STARTS HERE</span>
+        <h2 id="contact-title">Ready to make every word count?</h2>
+        <p>Create an account to explore your personal language workspace.</p>
+        <div className="landing-cta-actions">
+          <Link className="landing-button landing-button-light" to="/register">Create your account <ArrowRight size={16} /></Link>
+          <Link className="landing-cta-login" to="/login">Log in to your workspace</Link>
+        </div>
+        <p className="landing-admin-note">Need help with access? Contact your workspace administrator.</p>
+      </section>
+
+      <footer className="landing-footer">
+        <div className="landing-footer-main">
+          <div className="landing-footer-brand"><Brand /><p>A thoughtful workspace for translation, voice dictation, and text insights.</p></div>
+          <nav aria-label="Footer navigation" className="landing-footer-links">
+            <a href="#home">Home</a><a href="#features">Features</a><a href="#about">About</a><a href="#contact">Contact</a>
+          </nav>
+          <div className="landing-footer-auth"><Link to="/login">Log in</Link><Link to="/register">Create account <ArrowUpRight size={14} /></Link></div>
+        </div>
+        <div className="landing-footer-bottom"><span>© 2026 LinguistAI Pro</span><span>Made for clearer communication.</span></div>
+      </footer>
+    </main>
   )
 }
 
@@ -893,7 +1080,7 @@ function LoginPage() {
 
   return (
     <main className="login-page">
-      <div className="login-top"><Brand /><Link className="login-back" to="/"><ArrowRight size={15} />Back to workspace</Link></div>
+      <div className="login-top"><Brand /><Link className="login-back" to="/"><ArrowLeft size={15} />Back to welcome page</Link></div>
       <section className="login-card">
         <span className="login-icon"><LockKeyhole size={21} /></span>
         <p className="eyebrow">WELCOME TO LINGUISTAI</p>
@@ -963,7 +1150,13 @@ function RegisterPage() {
 
   return (
     <main className="login-page">
-      <div className="login-top"><Brand /><Link className="login-back" to="/login"><ArrowRight size={15} />Back to login</Link></div>
+      <div className="login-top">
+        <Brand />
+        <div className="auth-top-links">
+          <Link className="login-back" to="/"><ArrowLeft size={15} />Back to welcome</Link>
+          <Link className="login-back" to="/login">Sign in</Link>
+        </div>
+      </div>
       <section className="login-card auth-card-wide">
         <span className="login-icon"><UserRound size={21} /></span>
         <p className="eyebrow">JOIN LINGUISTAI</p>
@@ -971,7 +1164,7 @@ function RegisterPage() {
         <p className="login-description">Set up your personal language workspace.</p>
         <form className="login-form" onSubmit={submit}>
           <label>Full Name<input autoComplete="name" maxLength={120} onChange={(event) => setFullName(event.target.value)} placeholder="Your full name" required value={fullName} /></label>
-          <label>Username<input autoComplete="username" maxLength={30} minLength={3} onChange={(event) => setUsername(event.target.value)} pattern="[A-Za-z0-9_.-]+" placeholder="3–30 letters, numbers, . _ or -" required value={username} /></label>
+          <label>Username<input autoComplete="username" maxLength={30} minLength={3} onChange={(event) => setUsername(event.target.value)} pattern="(?:[A-Za-z0-9_.]|-)+" placeholder="3–30 letters, numbers, . _ or -" required value={username} /></label>
           <label>Email Address<input autoComplete="email" onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" required type="email" value={email} /></label>
           <label>Password
             <span className="password-input-wrap">
@@ -1004,7 +1197,7 @@ function ForgotPasswordPage() {
 
   return (
     <main className="login-page">
-      <div className="login-top"><Brand /><Link className="login-back" to="/login"><ArrowRight size={15} />Back to login</Link></div>
+      <div className="login-top"><Brand /><Link className="login-back" to="/"><ArrowLeft size={15} />Back to welcome page</Link></div>
       <section className="login-card">
         <span className="login-icon"><Mail size={21} /></span>
         <p className="eyebrow">ACCOUNT RECOVERY</p>
@@ -1026,7 +1219,6 @@ function AppRoutes() {
   return (
     <Routes>
       <Route element={<RequireAuth><WorkspaceLayout /></RequireAuth>}>
-        <Route index element={<DashboardPage />} />
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="translate" element={<TranslatePage />} />
         <Route path="voice" element={<VoicePage />} />
@@ -1034,6 +1226,7 @@ function AppRoutes() {
         <Route path="analytics" element={<AnalyticsPage />} />
         <Route path="settings" element={<SettingsPage />} />
       </Route>
+      <Route path="/" element={<WelcomePage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
