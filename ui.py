@@ -397,8 +397,8 @@ with tab_guide:
        - The Groq API key configured on Render and in `.env` was either expired or revoked.
        - Groq rejected requests with `401 Unauthorized: Invalid API Key`.
     2. **Invalid Model Name:**
-       - The model was set to `openai/gpt-oss-20b`, which does not exist on Groq Cloud.
-       - The official, supported Groq models are `llama-3.3-70b-versatile` and `llama-3.1-8b-instant`.
+       - Ensure `GROQ_MODEL` is set to a model enabled on your Groq account (default: `openai/gpt-oss-20b`).
+       - Removed/inaccessible model names (such as `llama-3.1-8b-instant` or `llama-3.3-70b-versatile` on accounts without access) will cause Groq to reject requests.
     3. **Error Masking in Frontend:**
        - Previously, `ui.py` caught every HTTP error with a generic `AI Engine Busy` alert, hiding the real root cause from you.
     

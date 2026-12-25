@@ -26,7 +26,7 @@ if _ENV_PATH.is_file():
     load_dotenv(dotenv_path=_ENV_PATH, override=True, interpolate=False)
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
-GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b").strip()
 API_AUTH_SECRET = os.getenv("API_AUTH_SECRET", "").strip()
 DATABASE_FILE = os.getenv("DATABASE_FILE", "nexus_storage.db").strip()
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
@@ -395,8 +395,8 @@ def call_groq_llm(system_prompt: str, user_prompt: str, temperature: float = 0.2
         "Content-Type": "application/json"
     }
 
-    # Primary model with automatic fallback to ultra-fast model if needed
-    models_to_try = [GROQ_MODEL, "llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
+    # Primary model with automatic fallback to supported Groq model
+    models_to_try = [GROQ_MODEL, "openai/gpt-oss-20b"]
     models_to_try = list(dict.fromkeys(models_to_try))
 
     last_error_message = "Unknown error"
@@ -411,13 +411,19 @@ def call_groq_llm(system_prompt: str, user_prompt: str, temperature: float = 0.2
             "temperature": temperature,
             "max_tokens": 2048
         }
+        if model_name.startswith("openai/gpt-oss-"):
+            payload["reasoning_effort"] = "low"
 
         try:
             response = requests.post(GROQ_API_URL, headers=headers, json=payload, timeout=20)
             
             if response.status_code == 200:
                 data = response.json()
-                return data["choices"][0]["message"]["content"].strip()
+                content = (data["choices"][0]["message"].get("content") or "").strip()
+                if content:
+                    return content
+                last_error_message = f"Model '{model_name}' returned an empty response."
+                continue
 
             # Parse Groq response error
             try:

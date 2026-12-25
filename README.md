@@ -82,7 +82,7 @@ The optional legacy Streamlit UI is `ui.py`. It requires the same server-side cr
 | Variable | Purpose |
 | --- | --- |
 | `GROQ_API_KEY` | Backend-only Groq credential. Required for AI operations; never put it in a `VITE_*` variable. |
-| `GROQ_MODEL` | Groq model name; defaults to `llama-3.3-70b-versatile`. |
+| `GROQ_MODEL` | Groq model name; defaults to `openai/gpt-oss-20b`. |
 | `API_AUTH_SECRET` | Random backend secret of at least 32 characters for direct `/v1/...` API requests. |
 | `APP_USERNAME` | Optional legacy Streamlit account name; not used by React account authentication. |
 | `APP_PASSWORD` | Optional legacy Streamlit password; not used by React account authentication. |
